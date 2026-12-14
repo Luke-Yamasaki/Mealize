@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
+import { csvEscape } from "@/lib/uu/string/csvEscape";
 import { router, protectedProcedure } from "@/server/trpc";
 
 const deliveryInclude = {
@@ -17,13 +18,6 @@ const deliveryInclude = {
     },
   },
 } as const;
-
-function csvEscape(cell: string): string {
-  if (/[",\r\n]/.test(cell)) {
-    return `"${cell.replace(/"/g, '""')}"`;
-  }
-  return cell;
-}
 
 export const deliveryRouter = router({
   /** Deliveries tied to the viewer's org or where they are the volunteer. */

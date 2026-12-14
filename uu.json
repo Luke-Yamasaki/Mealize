@@ -1,0 +1,6 @@
+{
+  "uuDir": "lib/uu",
+  "aliases": {
+    "uu": "@/lib/uu"
+  }
+}

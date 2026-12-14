@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { Prisma, PrismaClient } from "@prisma/client";
+import { parseLooseDate } from "universal-utilities/time";
 
 import {
   parseOrganizationSeedSource,
@@ -14,6 +15,7 @@ import { withPublicImageFallback } from "../lib/demoMediaUrl";
 const prisma = new PrismaClient();
 
 const CATEGORY_NAMES = ["Dairy", "Vegetables", "Fruits", "Grains", "Protein"];
+const SEED_DATE_FALLBACK = new Date("2022-09-18");
 
 /** Loads vendored Python seed sources from `prisma/seed-data/`. */
 function loadSeedSource(relName: "organizations.py" | "posts.py"): string {
@@ -25,18 +27,6 @@ function loadSeedSource(relName: "organizations.py" | "posts.py"): string {
       `Could not read ${filePath}. Expected vendored seed files under prisma/seed-data/.`,
     );
   }
-}
-
-/** Normalize imported date strings (e.g. 2022-9-08) for Postgres DATE */
-function normalizeExpDate(s: string): Date {
-  const parts = s.split("-").map((p) => parseInt(p, 10));
-  if (parts.length === 3 && parts.every((n) => !Number.isNaN(n))) {
-    const [y, mo, d] = parts;
-    return new Date(Date.UTC(y, mo - 1, d));
-  }
-  const t = Date.parse(s);
-  if (!Number.isNaN(t)) return new Date(t);
-  return new Date("2022-09-18");
 }
 
 async function clearDomainTables() {
@@ -310,7 +300,7 @@ async function main() {
           p.imageUrl,
           `seed-post-${p.title}-${p.organizationId}`,
         ),
-        expDate: normalizeExpDate(p.expDate),
+        expDate: parseLooseDate(p.expDate, SEED_DATE_FALLBACK),
         status: p.status,
       },
     });

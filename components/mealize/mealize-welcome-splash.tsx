@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { prefersReducedMotion } from "universal-utilities/browser";
+import { getJson } from "universal-utilities/storage";
 
 import { useMealizeTheme, useMealizeUiStore, type MealizeTheme } from "@/stores/mealize-ui-store";
 
@@ -35,22 +37,13 @@ const SPLASH_MARK_H_PX = 171;
 /** Optical nudge vs bounding-box center at end scale (vertical only unless needed). */
 const SPLASH_CLUSTER_END_OY_NUDGE_PX = 1;
 
-function prefersReducedMotion(): boolean {
-  if (typeof window === "undefined") return false;
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
 /** Sync read so the splash mark matches settings before zustand rehydrates. */
 function readPersistedTheme(): MealizeTheme {
-  if (typeof window === "undefined") return "light";
-  try {
-    const raw = window.localStorage.getItem("mealize-ui");
-    if (!raw) return "light";
-    const parsed = JSON.parse(raw) as { state?: { theme?: MealizeTheme } };
-    return parsed.state?.theme === "dark" ? "dark" : "light";
-  } catch {
-    return "light";
-  }
+  const parsed = getJson<{ state?: { theme?: MealizeTheme } } | null>(
+    "mealize-ui",
+    null,
+  );
+  return parsed?.state?.theme === "dark" ? "dark" : "light";
 }
 
 function measureNavbarLogoOffset(
